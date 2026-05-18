@@ -6,12 +6,14 @@ import 'package:travel_companion/feature/ai_chat/ai_chat_modal.dart';
 import 'package:travel_companion/feature/home/home_screen.dart';
 import 'package:travel_companion/feature/itinerary/itinerary_screen.dart';
 import 'package:travel_companion/feature/memory/memory_screen.dart';
+import 'package:travel_companion/feature/memory/memory_diary_list_screen.dart';
 import 'package:travel_companion/feature/memory/memory_timeline_screen.dart';
 import 'package:travel_companion/feature/memory/memory_expenses_screen.dart';
 import 'package:travel_companion/feature/plan/plan_screen.dart';
 import 'package:travel_companion/feature/plan/plan_recommendation_screen.dart';
 import 'package:travel_companion/feature/plan/plan_checklist_screen.dart';
 import 'package:travel_companion/feature/plan/plan_budget_screen.dart';
+import 'package:travel_companion/feature/plan/plan_weather_outfit_screen.dart';
 import 'package:travel_companion/feature/profile/profile_screen.dart';
 import 'package:travel_companion/feature/scenic_player/scenic_player_screen.dart';
 import 'package:travel_companion/feature/traveling/traveling_screen.dart';
@@ -31,8 +33,10 @@ class AppRoutes {
   static const planRecommendation = '/plan/recommendation';
   static const planChecklist = '/plan/checklist';
   static const planBudget = '/plan/budget';
+  static const planWeatherOutfit = '/plan/weather-outfit';
 
   // 回忆子页面
+  static const memoryDiaryList = '/memory/diary-list';
   static const memoryTimeline = '/memory/timeline';
   static const memoryExpenses = '/memory/expenses';
 }
@@ -97,7 +101,15 @@ final _router = GoRouter(
       path: AppRoutes.planBudget,
       builder: (context, state) => const PlanBudgetScreen(),
     ),
+    GoRoute(
+      path: AppRoutes.planWeatherOutfit,
+      builder: (context, state) => const PlanWeatherOutfitScreen(),
+    ),
     // 回忆子页面
+    GoRoute(
+      path: AppRoutes.memoryDiaryList,
+      builder: (context, state) => const MemoryDiaryListScreen(),
+    ),
     GoRoute(
       path: AppRoutes.memoryTimeline,
       builder: (context, state) => const MemoryTimelineScreen(),

@@ -98,7 +98,7 @@ class _DashboardHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final progress = total > 0 ? done / total : 0.0;
     return TcCard(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(24),
       child: Row(
         children: [
           SizedBox(
@@ -240,80 +240,152 @@ class _TaskCard extends StatelessWidget {
     final isDone = activity.status == ActivityStatus.done;
     final isOngoing = activity.status == ActivityStatus.ongoing;
 
-    return TcCard(
-      padding: const EdgeInsets.all(14),
+    // Background tint — very subtle for Apple style
+    final Color bgColor = isDone
+        ? activity.type.bgColor.withOpacity(0.35)
+        : isOngoing
+            ? activity.type.bgColor.withOpacity(0.45)
+            : AppColors.surface;
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+      decoration: BoxDecoration(
+        color: bgColor,
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+        boxShadow: isDone || isOngoing ? null : AppShadows.card,
+      ),
       child: Row(
         children: [
-          // 状态指示
+          // Type icon
           Container(
-            width: 10,
-            height: 10,
+            width: 36,
+            height: 36,
             decoration: BoxDecoration(
-              gradient: isOngoing ? const LinearGradient(colors: AppColors.gradientPrimary) : null,
-              color: isDone ? AppColors.primary : (isOngoing ? null : AppColors.textPlaceholder),
-              shape: BoxShape.circle,
+              color: isDone || isOngoing
+                  ? Colors.white.withOpacity(0.7)
+                  : activity.type.bgColor,
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Center(
+              child: Text(
+                _typeEmoji(activity.type),
+                style: const TextStyle(fontSize: 18),
+              ),
             ),
           ),
           const SizedBox(width: 12),
-          // 内容
+          // Content
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  activity.title,
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                    color: isDone ? AppColors.textMuted : AppColors.textPrimary,
-                    decoration: isDone ? TextDecoration.lineThrough : null,
-                  ),
-                ),
-                const SizedBox(height: 2),
                 Row(
                   children: [
+                    Expanded(
+                      child: Text(
+                        activity.title,
+                        style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w600,
+                          color: isDone ? AppColors.textMuted : AppColors.textPrimary,
+                          decoration: isDone ? TextDecoration.lineThrough : null,
+                          decorationColor: AppColors.textMuted,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Text(
+                      '${activity.estimatedMinutes ?? 30} min',
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: isDone ? AppColors.textPlaceholder : AppColors.textMuted,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 3),
+                Row(
+                  children: [
+                    Icon(Icons.schedule, size: 12, color: AppColors.textPlaceholder),
+                    const SizedBox(width: 3),
                     Text(
                       activity.startTime,
                       style: const TextStyle(fontSize: 11, color: AppColors.textMuted),
                     ),
-                    const SizedBox(width: 8),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
-                      decoration: BoxDecoration(
-                        color: activity.type.bgColor,
-                        borderRadius: BorderRadius.circular(AppRadius.pill),
+                    if (activity.subtitle != null) ...[
+                      const SizedBox(width: 6),
+                      Expanded(
+                        child: Text(
+                          activity.subtitle!,
+                          style: const TextStyle(fontSize: 11, color: AppColors.textMuted),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
-                      child: Text(
-                        activity.type.label,
-                        style: TextStyle(fontSize: 10, color: activity.type.textColor, fontWeight: FontWeight.w500),
-                      ),
-                    ),
+                    ],
                   ],
                 ),
               ],
             ),
           ),
-          // 状态标签
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-            decoration: BoxDecoration(
-              color: isDone
-                  ? AppColors.primaryBg
-                  : isOngoing
-                      ? AppColors.accentLight
-                      : AppColors.surface,
-              borderRadius: BorderRadius.circular(AppRadius.pill),
-            ),
-            child: Text(
-              isDone ? '已完成' : isOngoing ? '进行中' : '待办',
-              style: TextStyle(
-                fontSize: 10,
-                fontWeight: FontWeight.w600,
-                color: isDone ? AppColors.primary : isOngoing ? AppColors.accent : AppColors.textMuted,
-              ),
-            ),
-          ),
+          const SizedBox(width: 10),
+          // Status indicator - circle checkbox style
+          _StatusCircle(isDone: isDone, isOngoing: isOngoing, typeColor: activity.type.color),
         ],
+      ),
+    );
+  }
+
+  String _typeEmoji(ActivityType type) {
+    switch (type) {
+      case ActivityType.transport: return '🚃';
+      case ActivityType.scenic:    return '⛩️';
+      case ActivityType.food:      return '🍜';
+      case ActivityType.hotel:     return '🏨';
+      case ActivityType.shopping:  return '🛍️';
+      case ActivityType.other:     return '📌';
+    }
+  }
+}
+
+class _StatusCircle extends StatelessWidget {
+  final bool isDone;
+  final bool isOngoing;
+  final Color typeColor;
+  const _StatusCircle({required this.isDone, required this.isOngoing, required this.typeColor});
+
+  @override
+  Widget build(BuildContext context) {
+    if (isDone) {
+      return Container(
+        width: 24,
+        height: 24,
+        decoration: BoxDecoration(
+          color: AppColors.primary,
+          shape: BoxShape.circle,
+        ),
+        child: const Icon(Icons.check, size: 14, color: Colors.white),
+      );
+    }
+    if (isOngoing) {
+      return Container(
+        width: 24,
+        height: 24,
+        decoration: BoxDecoration(
+          color: const Color(0xFFFF6B6B),
+          shape: BoxShape.circle,
+        ),
+        child: const Icon(Icons.close, size: 14, color: Colors.white),
+      );
+    }
+    // Upcoming - empty circle
+    return Container(
+      width: 24,
+      height: 24,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        border: Border.all(color: const Color(0xFFD1D5DB), width: 1.5),
       ),
     );
   }

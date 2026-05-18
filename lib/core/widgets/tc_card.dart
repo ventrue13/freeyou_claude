@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import '../theme/theme.dart';
 
-/// Apple-style 高级卡片 — 微妙边框 + 柔和阴影 + 圆角
+/// Apple-style 卡片 — 无边框、极轻阴影、充足内边距
 class TcCard extends StatelessWidget {
   final Widget child;
   final EdgeInsetsGeometry? padding;
@@ -33,10 +33,8 @@ class TcCard extends StatelessWidget {
         gradient: gradient,
         borderRadius: BorderRadius.circular(radius),
         boxShadow: shadow ? AppShadows.card : null,
-        border: border ?? Border.all(
-          color: AppColors.border,
-          width: 0.5,
-        ),
+        // No border by default — Apple style
+        border: border,
       ),
       child: child,
     );

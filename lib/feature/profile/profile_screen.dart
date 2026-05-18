@@ -55,24 +55,17 @@ class _UserCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return TcCard(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(20),
       child: Row(
         children: [
           Container(
             width: 56,
             height: 56,
-            decoration: BoxDecoration(
-              gradient: const LinearGradient(colors: AppColors.gradientPrimary),
+            decoration: const BoxDecoration(
+              color: AppColors.primaryBg,
               shape: BoxShape.circle,
-              boxShadow: [
-                BoxShadow(
-                  color: AppColors.primary.withOpacity(0.3),
-                  blurRadius: 12,
-                  offset: const Offset(0, 4),
-                ),
-              ],
             ),
-            child: const Icon(Icons.person, size: 28, color: Colors.white),
+            child: const Icon(Icons.person, size: 28, color: AppColors.primary),
           ),
           const SizedBox(width: 16),
           Expanded(
@@ -88,25 +81,11 @@ class _UserCard extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 4),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: [
-                        AppColors.primaryBg,
-                        AppColors.primaryBg.withOpacity(0.5),
-                      ],
-                    ),
-                    borderRadius: BorderRadius.circular(AppRadius.pill),
-                    border: Border.all(color: AppColors.primaryBorder.withOpacity(0.5)),
-                  ),
-                  child: const Text(
-                    '✨ 普通会员 · 成长值 1280',
-                    style: TextStyle(
-                      fontSize: 11,
-                      color: AppColors.primaryDark,
-                      fontWeight: FontWeight.w500,
-                    ),
+                Text(
+                  '普通会员 · 成长值 1280',
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: AppColors.textTertiary,
                   ),
                 ),
               ],

@@ -45,10 +45,10 @@ class PlanScreen extends ConsumerWidget {
                       dateLabel: trip.dateRangeLabel,
                       preferences: trip.preferences,
                     ),
-                    const SizedBox(height: 20),
+                    const SizedBox(height: 24),
                     // 4个功能入口
                     _QuickActionGrid(context: context),
-                    const SizedBox(height: 24),
+                    const SizedBox(height: 28),
                     // CheckList 预览
                     TcSectionHeader(
                       title: '行前准备',
@@ -68,7 +68,11 @@ class PlanScreen extends ConsumerWidget {
                     _BudgetOverviewCard(budget: budget),
                     const SizedBox(height: 24),
                     // 天气穿搭
-                    const TcSectionHeader(title: '天气 & 穿搭', action: null),
+                    TcSectionHeader(
+                      title: '天气 & 穿搭',
+                      action: '查看详情',
+                      onTap: () => context.push(AppRoutes.planWeatherOutfit),
+                    ),
                     const SizedBox(height: 12),
                     _WeatherStrip(days: weather),
                   ],
@@ -102,7 +106,7 @@ class _TripSummaryCard extends StatelessWidget {
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
       ),
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(24),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -157,7 +161,7 @@ class _QuickActionGrid extends StatelessWidget {
       _ActionItem('景点推荐', Icons.place_outlined, AppColors.gradientSunset, AppRoutes.planRecommendation),
       _ActionItem('行前清单', Icons.checklist_outlined, AppColors.gradientOcean, AppRoutes.planChecklist),
       _ActionItem('预算规划', Icons.pie_chart_outline, AppColors.gradientWarm, AppRoutes.planBudget),
-      _ActionItem('天气穿搭', Icons.wb_sunny_outlined, [const Color(0xFF667EEA), const Color(0xFF764BA2)], null),
+      _ActionItem('天气穿搭', Icons.wb_sunny_outlined, [const Color(0xFF3DAD6F), const Color(0xFF2E9E88)], AppRoutes.planWeatherOutfit),
     ];
 
     return Row(
@@ -219,7 +223,7 @@ class _ChecklistPreview extends StatelessWidget {
     final doneCount = items.where((i) => i.checked).length;
 
     return TcCard(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(20),
       child: Column(
         children: [
           // 进度条
@@ -289,7 +293,7 @@ class _BudgetOverviewCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return TcCard(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(20),
       child: Column(
         children: [
           Row(
@@ -391,7 +395,7 @@ class _WeatherDayCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(AppRadius.lg),
-        border: Border.all(color: AppColors.border, width: 0.5),
+        boxShadow: AppShadows.card,
       ),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,

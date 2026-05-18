@@ -3,12 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:travel_companion/app.dart';
 import 'package:travel_companion/core/theme/theme.dart';
-import 'package:travel_companion/core/widgets/tc_section_header.dart';
 import 'package:travel_companion/core/widgets/tc_top_bar.dart';
 import 'package:travel_companion/data/repository/trip_repository.dart';
-import 'widgets/footprint_map.dart';
-import 'widgets/memory_cover_card.dart';
-import 'widgets/photo_strip.dart';
 
 class MemoryScreen extends ConsumerWidget {
   const MemoryScreen({super.key});
@@ -46,58 +42,9 @@ class MemoryScreen extends ConsumerWidget {
                         children: [
                           // 统计概览
                           _StatsOverview(memory: memory),
-                          const SizedBox(height: 20),
+                          const SizedBox(height: 24),
                           // 功能入口按钮
                           _ActionButtons(context: context),
-                          const SizedBox(height: 20),
-                          // 回忆封面卡片
-                          MemoryCoverCard(memory: memory),
-                          const SizedBox(height: 24),
-                          // 相册区域
-                          Container(
-                            padding: const EdgeInsets.all(16),
-                            decoration: BoxDecoration(
-                              color: Colors.white.withOpacity(0.15),
-                              borderRadius: BorderRadius.circular(AppRadius.xl),
-                              border: Border.all(color: Colors.white.withOpacity(0.2)),
-                            ),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                TcSectionHeader(
-                                  title: '旅行相册',
-                                  action: '查看全部',
-                                  onTap: () => context.push(AppRoutes.memoryTimeline),
-                                  titleColor: Colors.white,
-                                  actionColor: Colors.white70,
-                                ),
-                                const SizedBox(height: 12),
-                                PhotoStrip(memory: memory),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(height: 24),
-                          // 足迹地图
-                          Container(
-                            padding: const EdgeInsets.all(16),
-                            decoration: BoxDecoration(
-                              color: Colors.white.withOpacity(0.15),
-                              borderRadius: BorderRadius.circular(AppRadius.xl),
-                              border: Border.all(color: Colors.white.withOpacity(0.2)),
-                            ),
-                            child: const Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                TcSectionHeader(
-                                  title: '旅行足迹',
-                                  action: null,
-                                  titleColor: Colors.white,
-                                ),
-                                SizedBox(height: 12),
-                                FootprintMap(),
-                              ],
-                            ),
-                          ),
                         ],
                       ),
               ),
@@ -120,13 +67,12 @@ class _ActionButtons extends StatelessWidget {
       children: [
         Expanded(
           child: GestureDetector(
-            onTap: () => context.push(AppRoutes.memoryTimeline),
+            onTap: () => context.push(AppRoutes.memoryDiaryList),
             child: Container(
-              padding: const EdgeInsets.symmetric(vertical: 16),
+              padding: const EdgeInsets.symmetric(vertical: 20),
               decoration: BoxDecoration(
-                color: Colors.white.withOpacity(0.2),
+                color: Colors.white.withOpacity(0.15),
                 borderRadius: BorderRadius.circular(AppRadius.lg),
-                border: Border.all(color: Colors.white.withOpacity(0.3)),
               ),
               child: const Column(
                 children: [
@@ -143,11 +89,10 @@ class _ActionButtons extends StatelessWidget {
           child: GestureDetector(
             onTap: () => context.push(AppRoutes.memoryExpenses),
             child: Container(
-              padding: const EdgeInsets.symmetric(vertical: 16),
+              padding: const EdgeInsets.symmetric(vertical: 20),
               decoration: BoxDecoration(
-                color: Colors.white.withOpacity(0.2),
+                color: Colors.white.withOpacity(0.15),
                 borderRadius: BorderRadius.circular(AppRadius.lg),
-                border: Border.all(color: Colors.white.withOpacity(0.3)),
               ),
               child: const Column(
                 children: [
@@ -175,13 +120,13 @@ class _StatsOverview extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceAround,
         children: [
-          _StatItem(value: '5', label: '天'),
+          _StatItem(value: '3', label: '次旅行'),
           _StatDivider(),
-          _StatItem(value: '12', label: '景点'),
+          _StatItem(value: '12', label: '总天数'),
           _StatDivider(),
           _StatItem(value: '328', label: '照片'),
           _StatDivider(),
-          _StatItem(value: '4.8', label: '评分'),
+          _StatItem(value: '5', label: '城市'),
         ],
       ),
     );

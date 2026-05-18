@@ -15,14 +15,17 @@ class PhotoStrip extends StatelessWidget {
     final extra = memory.photoCount - 3;
     return Row(
       children: [
-        for (final url in visible) ...[
-          _Thumb(url: url),
-          const SizedBox(width: 8),
+        for (int i = 0; i < visible.length; i++) ...[
+          Expanded(child: _Thumb(url: visible[i])),
+          if (i < visible.length - 1 || thumbs.length > 3)
+            const SizedBox(width: 8),
         ],
         if (thumbs.length > 3)
-          _MoreThumb(
-            url: thumbs[3],
-            extra: extra,
+          Expanded(
+            child: _MoreThumb(
+              url: thumbs[3],
+              extra: extra,
+            ),
           ),
       ],
     );
@@ -34,9 +37,12 @@ class _Thumb extends StatelessWidget {
   const _Thumb({required this.url});
   @override
   Widget build(BuildContext context) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(AppRadius.md),
-      child: TcNetImage(url: url, width: 80, height: 80),
+    return AspectRatio(
+      aspectRatio: 1,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        child: TcNetImage(url: url, fit: BoxFit.cover),
+      ),
     );
   }
 }
@@ -48,11 +54,10 @@ class _MoreThumb extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(AppRadius.md),
-      child: SizedBox(
-        width: 80,
-        height: 80,
+    return AspectRatio(
+      aspectRatio: 1,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(AppRadius.md),
         child: Stack(
           fit: StackFit.expand,
           children: [
