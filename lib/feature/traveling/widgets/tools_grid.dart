@@ -1,0 +1,72 @@
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import '../../../app.dart';
+import '../../../core/theme/theme.dart';
+import '../../../core/widgets/tc_card.dart';
+
+/// 4宫格工具按钮
+class ToolsGrid extends StatelessWidget {
+  const ToolsGrid({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final tools = <_Tool>[
+      _Tool(
+        icon: Icons.headphones_outlined,
+        label: '景点讲解',
+        gradient: AppColors.gradientPrimary,
+        onTap: () => context.push(AppRoutes.scenicPlayer),
+      ),
+      _Tool(icon: Icons.navigation_outlined, label: '路线导航', gradient: AppColors.gradientOcean),
+      _Tool(icon: Icons.restaurant_outlined, label: '附近美食', gradient: AppColors.gradientSunset),
+      _Tool(icon: Icons.grid_view_rounded, label: '实用工具', gradient: AppColors.gradientWarm),
+    ];
+
+    return TcCard(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 16),
+      child: Row(
+        children: [
+          for (final t in tools)
+            Expanded(
+              child: GestureDetector(
+                onTap: t.onTap,
+                behavior: HitTestBehavior.opaque,
+                child: Column(
+                  children: [
+                    Container(
+                      width: 44,
+                      height: 44,
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          colors: t.gradient.map((c) => c.withOpacity(0.12)).toList(),
+                        ),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Icon(t.icon, size: 22, color: t.gradient.first),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      t.label,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: AppColors.textSecondary,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Tool {
+  final IconData icon;
+  final String label;
+  final List<Color> gradient;
+  final VoidCallback? onTap;
+  _Tool({required this.icon, required this.label, this.gradient = const [AppColors.primary, AppColors.primaryDark], this.onTap});
+}
