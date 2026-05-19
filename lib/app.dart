@@ -14,9 +14,12 @@ import 'package:travel_companion/feature/plan/plan_recommendation_screen.dart';
 import 'package:travel_companion/feature/plan/plan_checklist_screen.dart';
 import 'package:travel_companion/feature/plan/plan_budget_screen.dart';
 import 'package:travel_companion/feature/plan/plan_weather_outfit_screen.dart';
+import 'package:travel_companion/feature/plan/plan_ai_planner_screen.dart';
 import 'package:travel_companion/feature/profile/profile_screen.dart';
 import 'package:travel_companion/feature/scenic_player/scenic_player_screen.dart';
+import 'package:travel_companion/feature/traveling/passport_screen.dart';
 import 'package:travel_companion/feature/traveling/traveling_screen.dart';
+import 'package:travel_companion/feature/traveling/checkin_screen.dart';
 
 /// 5个底部Tab的路径
 class AppRoutes {
@@ -27,6 +30,8 @@ class AppRoutes {
   static const profile = '/profile';
 
   static const traveling = '/traveling';
+  static const passport = '/passport';
+  static const checkin = '/checkin';
   static const scenicPlayer = '/scenic-player';
 
   // 规划子页面
@@ -34,6 +39,7 @@ class AppRoutes {
   static const planChecklist = '/plan/checklist';
   static const planBudget = '/plan/budget';
   static const planWeatherOutfit = '/plan/weather-outfit';
+  static const planAiPlanner = '/plan/ai-planner';
 
   // 回忆子页面
   static const memoryDiaryList = '/memory/diary-list';
@@ -77,6 +83,27 @@ final _router = GoRouter(
       builder: (context, state) => const TravelingScreen(),
     ),
     GoRoute(
+      path: AppRoutes.passport,
+      builder: (context, state) => const PassportScreen(),
+    ),
+    GoRoute(
+      path: AppRoutes.checkin,
+      builder: (context, state) {
+        final extra = state.extra as Map<String, dynamic>?;
+        return CheckinScreen(
+          spotName: extra?['spotName'] as String? ?? '未知景点',
+          city: extra?['city'] as String? ?? '未知城市',
+          country: extra?['country'] as String? ?? '未知国家',
+          imageUrl: extra?['imageUrl'] as String?,
+          viewMode: extra?['viewMode'] as bool? ?? false,
+          note: extra?['note'] as String?,
+          checkinTime: extra?['checkinTime'] != null
+              ? DateTime.tryParse(extra!['checkinTime'] as String)
+              : null,
+        );
+      },
+    ),
+    GoRoute(
       path: AppRoutes.scenicPlayer,
       builder: (context, state) {
         final extra = state.extra as Map<String, dynamic>?;
@@ -104,6 +131,10 @@ final _router = GoRouter(
     GoRoute(
       path: AppRoutes.planWeatherOutfit,
       builder: (context, state) => const PlanWeatherOutfitScreen(),
+    ),
+    GoRoute(
+      path: AppRoutes.planAiPlanner,
+      builder: (context, state) => const PlanAiPlannerScreen(),
     ),
     // 回忆子页面
     GoRoute(

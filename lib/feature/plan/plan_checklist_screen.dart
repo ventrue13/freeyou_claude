@@ -6,6 +6,7 @@ import 'package:travel_companion/core/widgets/gradient_background.dart';
 import 'package:travel_companion/core/widgets/tc_card.dart';
 import 'package:travel_companion/core/widgets/tc_top_bar.dart';
 import 'package:travel_companion/data/repository/plan_repository.dart';
+import 'package:travel_companion/feature/plan/widgets/smart_checklist_dialog.dart';
 
 class PlanChecklistScreen extends ConsumerWidget {
   const PlanChecklistScreen({super.key});
@@ -31,6 +32,11 @@ class PlanChecklistScreen extends ConsumerWidget {
                 child: ListView(
                   padding: const EdgeInsets.fromLTRB(20, 8, 20, 40),
                   children: [
+                    // 智能推荐入口
+                    _SmartRecommendCard(
+                      onTap: () => _showSmartDialog(context, ref),
+                    ),
+                    const SizedBox(height: 20),
                     // 进度头部
                     _ProgressHeader(checked: checkedCount, total: items.length),
                     const SizedBox(height: 20),
@@ -74,6 +80,135 @@ class PlanChecklistScreen extends ConsumerWidget {
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+
+  void _showSmartDialog(BuildContext context, WidgetRef ref) {
+    SmartChecklistDialog.show(
+      context: context,
+      destination: '日本', // TODO: 从行程数据中获取真实目的地
+      onConfirm: (newItems) {
+        // 将选中的项目添加到现有清单
+        final currentItems = ref.read(checklistProvider);
+        final existingTitles = currentItems.map((i) => i.title).toSet();
+        final uniqueNewItems = newItems
+            .where((item) => !existingTitles.contains(item.title))
+            .toList();
+        if (uniqueNewItems.isNotEmpty) {
+          ref.read(checklistProvider.notifier).addItems(uniqueNewItems);
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text('已添加 ${uniqueNewItems.length} 项到清单'),
+              backgroundColor: AppColors.primary,
+              behavior: SnackBarBehavior.floating,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(AppRadius.lg),
+              ),
+            ),
+          );
+        }
+      },
+    );
+  }
+}
+
+class _SmartRecommendCard extends StatelessWidget {
+  final VoidCallback onTap;
+
+  const _SmartRecommendCard({required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.all(18),
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            colors: [
+              AppColors.primary.withOpacity(0.15),
+              AppColors.accent.withOpacity(0.1),
+            ],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+          ),
+          borderRadius: BorderRadius.circular(AppRadius.l),
+          border: Border.all(
+            color: AppColors.primary.withOpacity(0.2),
+            width: 1,
+          ),
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 44,
+              height: 44,
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [AppColors.primary, AppColors.primaryDark],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
+                borderRadius: BorderRadius.circular(AppRadius.m),
+                boxShadow: [
+                  BoxShadow(
+                    color: AppColors.primary.withOpacity(0.3),
+                    blurRadius: 12,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
+              ),
+              child: const Icon(
+                Icons.auto_awesome,
+                color: AppColors.white,
+                size: 22,
+              ),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    '智能清单推荐',
+                    style: AppTypography.body.copyWith(
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.textPrimary,
+                    ),
+                  ),
+                  const SizedBox(height: 3),
+                  Text(
+                    '根据目的地自动推荐必备物品',
+                    style: AppTypography.caption.copyWith(
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [AppColors.primary, AppColors.primaryDark],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
+                borderRadius: BorderRadius.circular(AppRadius.pill),
+                boxShadow: AppShadows.button,
+              ),
+              child: const Text(
+                '立即体验',
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.white,
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );

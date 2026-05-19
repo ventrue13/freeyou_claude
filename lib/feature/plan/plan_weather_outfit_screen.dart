@@ -67,6 +67,8 @@ final _mockOutfits = [
   ),
 ];
 
+/// 天气穿搭详情页
+/// 以卡片形式展示行程期间天气变化及对应穿搭建议
 class PlanWeatherOutfitScreen extends ConsumerStatefulWidget {
   const PlanWeatherOutfitScreen({super.key});
 
@@ -75,6 +77,7 @@ class PlanWeatherOutfitScreen extends ConsumerStatefulWidget {
 }
 
 class _PlanWeatherOutfitScreenState extends ConsumerState<PlanWeatherOutfitScreen> {
+  int _selectedDayIndex = 0;
   double _height = 165;
   double _weight = 55;
   int _selectedStyleIndex = 0;
@@ -88,6 +91,9 @@ class _PlanWeatherOutfitScreenState extends ConsumerState<PlanWeatherOutfitScree
 
   @override
   Widget build(BuildContext context) {
+    final days = ref.watch(weatherForecastProvider);
+    final selectedDay = days[_selectedDayIndex];
+
     return Scaffold(
       backgroundColor: Colors.transparent,
       body: GradientBackground(
@@ -100,34 +106,44 @@ class _PlanWeatherOutfitScreenState extends ConsumerState<PlanWeatherOutfitScree
                 child: ListView(
                   padding: const EdgeInsets.fromLTRB(20, 8, 20, 40),
                   children: [
-                    // Weather summary
-                    _WeatherSummaryCard(),
-                    const SizedBox(height: 20),
-                    // Daily forecast strip
-                    _DailyForecastStrip(days: ref.watch(weatherForecastProvider)),
-                    const SizedBox(height: 20),
-                    // Body settings
+                    // 横向天气卡片
+                    _WeatherStrip(
+                      days: days,
+                      selectedIndex: _selectedDayIndex,
+                      onSelect: (i) => setState(() => _selectedDayIndex = i),
+                    ),
+                    const SizedBox(height: 24),
+                    // 选中日的详细天气
+                    _SelectedWeatherCard(day: selectedDay, index: _selectedDayIndex),
+                    const SizedBox(height: 24),
+                    // 天气提醒
+                    if (selectedDay.alerts.isNotEmpty)
+                      _WeatherAlerts(alerts: selectedDay.alerts),
+                    if (selectedDay.alerts.isNotEmpty)
+                      const SizedBox(height: 24),
+                    // 身材设置
                     _BodySettingsCard(
                       height: _height,
                       weight: _weight,
                       onHeightChanged: (v) => setState(() => _height = v),
                       onWeightChanged: (v) => setState(() => _weight = v),
                     ),
-                    const SizedBox(height: 20),
-                    // Style picker
+                    const SizedBox(height: 24),
+                    // 风格偏好
                     _StylePicker(
                       styles: _styles,
                       selectedIndex: _selectedStyleIndex,
                       onSelected: (i) => setState(() => _selectedStyleIndex = i),
                     ),
                     const SizedBox(height: 24),
-                    // Outfit recommendations
+                    // 穿搭建议标题
                     Text(
                       '推荐穿搭方案',
-                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppColors.textPrimary),
+                      style: AppTypography.h3,
                     ),
                     const SizedBox(height: 12),
-                    ..._mockOutfits.map((o) => Padding(
+                    // 穿搭建议（基于选中的天气和风格过滤）
+                    ..._getFilteredOutfits(selectedDay).map((o) => Padding(
                       padding: const EdgeInsets.only(bottom: 16),
                       child: _OutfitCard(outfit: o),
                     )),
@@ -140,50 +156,344 @@ class _PlanWeatherOutfitScreenState extends ConsumerState<PlanWeatherOutfitScree
       ),
     );
   }
+
+  /// 根据选中的天气和风格过滤穿搭方案
+  List<_OutfitRecommendation> _getFilteredOutfits(WeatherDay day) {
+    // 先按天气过滤
+    var filtered = _mockOutfits.where((o) {
+      if (day.condition.contains('雨')) return o.weather.contains('雨');
+      if (day.condition == '晴') return o.weather == '晴天' || o.weather == '多云';
+      return true;
+    }).toList();
+
+    // 如果过滤后太少，返回全部
+    if (filtered.length < 2) filtered = _mockOutfits;
+
+    // 根据风格偏好重新排序（模拟）
+    final style = _styles[_selectedStyleIndex].name;
+    filtered.sort((a, b) {
+      final aMatch = a.title.contains(style.substring(0, 2)) ? 1 : 0;
+      final bMatch = b.title.contains(style.substring(0, 2)) ? 1 : 0;
+      return bMatch - aMatch;
+    });
+
+    return filtered.take(3).toList();
+  }
 }
 
-class _WeatherSummaryCard extends StatelessWidget {
+// ==================== 横向天气卡片 ====================
+
+class _WeatherStrip extends StatelessWidget {
+  final List<WeatherDay> days;
+  final int selectedIndex;
+  final ValueChanged<int> onSelect;
+
+  const _WeatherStrip({
+    required this.days,
+    required this.selectedIndex,
+    required this.onSelect,
+  });
+
   @override
   Widget build(BuildContext context) {
-    return TcCard(
-      gradient: const LinearGradient(
-        colors: [Color(0xFF3DAD6F), Color(0xFF2E9E88)],
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
+    return SizedBox(
+      height: 130,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        itemCount: days.length,
+        separatorBuilder: (_, __) => const SizedBox(width: 10),
+        itemBuilder: (context, i) => _WeatherDayCard(
+          day: days[i],
+          index: i,
+          isSelected: i == selectedIndex,
+          onTap: () => onSelect(i),
+        ),
       ),
+    );
+  }
+}
+
+class _WeatherDayCard extends StatelessWidget {
+  final WeatherDay day;
+  final int index;
+  final bool isSelected;
+  final VoidCallback onTap;
+
+  const _WeatherDayCard({
+    required this.day,
+    required this.index,
+    required this.isSelected,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        width: 88,
+        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+        decoration: BoxDecoration(
+          color: isSelected ? AppColors.primary.withOpacity(0.1) : AppColors.surface,
+          borderRadius: BorderRadius.circular(AppRadius.lg),
+          border: Border.all(
+            color: isSelected ? AppColors.primary : AppColors.border.withOpacity(0.3),
+            width: isSelected ? 1.5 : 0.5,
+          ),
+          boxShadow: isSelected ? AppShadows.card : null,
+        ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Text(
+              index == 0 ? '今天' : 'Day ${index + 1}',
+              style: TextStyle(
+                fontSize: 11,
+                color: isSelected ? AppColors.primary : AppColors.textMuted,
+                fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+              ),
+            ),
+            const SizedBox(height: 6),
+            Icon(day.icon, size: 26, color: day.iconColor),
+            const SizedBox(height: 6),
+            Text(
+              '${day.tempHigh}°/${day.tempLow}°',
+              style: const TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w700,
+                color: AppColors.textPrimary,
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              day.condition,
+              style: const TextStyle(fontSize: 10, color: AppColors.textMuted),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// ==================== 选中日详细天气 ====================
+
+class _SelectedWeatherCard extends StatelessWidget {
+  final WeatherDay day;
+  final int index;
+
+  const _SelectedWeatherCard({required this.day, required this.index});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
       padding: const EdgeInsets.all(20),
-      child: Row(
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          colors: [Color(0xFF3DAD6F), Color(0xFF2E9E88)],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(AppRadius.xl),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF3DAD6F).withOpacity(0.3),
+            blurRadius: 20,
+            offset: const Offset(0, 8),
+          ),
+        ],
+      ),
+      child: Column(
         children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text('东京 · 旅行期间天气', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Colors.white)),
-                const SizedBox(height: 8),
-                Row(
+          Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text('18-26°C', style: TextStyle(fontSize: 28, fontWeight: FontWeight.w800, color: Colors.white)),
-                    const SizedBox(width: 12),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                    Text(
+                      index == 0 ? '今天' : '${day.date.month}月${day.date.day}日',
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                        color: Colors.white.withOpacity(0.9),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Row(
                       children: [
-                        Text('以晴为主', style: TextStyle(fontSize: 12, color: Colors.white.withOpacity(0.85))),
-                        Text('偶有阵雨', style: TextStyle(fontSize: 12, color: Colors.white.withOpacity(0.7))),
+                        Text(
+                          '${day.tempHigh}°',
+                          style: const TextStyle(
+                            fontSize: 40,
+                            fontWeight: FontWeight.w800,
+                            color: Colors.white,
+                          ),
+                        ),
+                        Text(
+                          ' / ${day.tempLow}°',
+                          style: TextStyle(
+                            fontSize: 20,
+                            fontWeight: FontWeight.w500,
+                            color: Colors.white.withOpacity(0.7),
+                          ),
+                        ),
                       ],
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      day.condition,
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                        color: Colors.white.withOpacity(0.9),
+                      ),
                     ),
                   ],
                 ),
-                const SizedBox(height: 8),
-                Text('建议携带轻薄外套和折叠伞', style: TextStyle(fontSize: 12, color: Colors.white.withOpacity(0.8))),
-              ],
-            ),
+              ),
+              Icon(
+                day.icon,
+                size: 72,
+                color: Colors.white.withOpacity(0.25),
+              ),
+            ],
           ),
-          const Icon(Icons.wb_sunny, size: 48, color: Colors.white38),
+          const SizedBox(height: 16),
+          // 天气详情指标
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceAround,
+            children: [
+              _WeatherMetric(
+                icon: Icons.water_drop_outlined,
+                label: '降水概率',
+                value: day.condition.contains('雨') ? '80%' : '20%',
+              ),
+              _WeatherMetric(
+                icon: Icons.air,
+                label: '风速',
+                value: '3m/s',
+              ),
+              _WeatherMetric(
+                icon: Icons.wb_sunny_outlined,
+                label: '紫外线',
+                value: day.condition == '晴' ? '强' : '中等',
+              ),
+            ],
+          ),
         ],
       ),
     );
   }
 }
+
+class _WeatherMetric extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final String value;
+
+  const _WeatherMetric({
+    required this.icon,
+    required this.label,
+    required this.value,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        Icon(icon, size: 18, color: Colors.white.withOpacity(0.7)),
+        const SizedBox(height: 4),
+        Text(
+          value,
+          style: TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.w700,
+            color: Colors.white.withOpacity(0.9),
+          ),
+        ),
+        const SizedBox(height: 2),
+        Text(
+          label,
+          style: TextStyle(
+            fontSize: 10,
+            color: Colors.white.withOpacity(0.6),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+// ==================== 天气提醒 ====================
+
+class _WeatherAlerts extends StatelessWidget {
+  final List<String> alerts;
+
+  const _WeatherAlerts({required this.alerts});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: const Color(0xFFFFF3E0),
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+        border: Border.all(
+          color: const Color(0xFFFFB74D).withOpacity(0.3),
+          width: 1,
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(
+                Icons.notifications_active_outlined,
+                size: 16,
+                color: Color(0xFFF57C00),
+              ),
+              const SizedBox(width: 6),
+              Text(
+                '天气提醒',
+                style: AppTypography.bodySmall.copyWith(
+                  fontWeight: FontWeight.w700,
+                  color: const Color(0xFFF57C00),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          ...alerts.map((alert) => Padding(
+            padding: const EdgeInsets.only(bottom: 6),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Icon(
+                  Icons.circle,
+                  size: 6,
+                  color: Color(0xFFF57C00),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    alert,
+                    style: AppTypography.caption.copyWith(
+                      color: const Color(0xFFEF6C00),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          )),
+        ],
+      ),
+    );
+  }
+}
+
+// ==================== 身材设置 ====================
 
 class _BodySettingsCard extends StatelessWidget {
   final double height;
@@ -286,6 +596,8 @@ class _BodySettingsCard extends StatelessWidget {
   }
 }
 
+// ==================== 风格偏好 ====================
+
 class _StylePicker extends StatelessWidget {
   final List<_OutfitStyle> styles;
   final int selectedIndex;
@@ -344,6 +656,8 @@ class _StylePicker extends StatelessWidget {
     );
   }
 }
+
+// ==================== 穿搭推荐卡片 ====================
 
 class _OutfitCard extends StatelessWidget {
   final _OutfitRecommendation outfit;
@@ -467,64 +781,6 @@ class _OutfitCard extends StatelessWidget {
           ),
         ],
       ),
-    );
-  }
-}
-
-/// 每日天气预报横向滚动条
-class _DailyForecastStrip extends StatelessWidget {
-  final List<WeatherDay> days;
-  const _DailyForecastStrip({required this.days});
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Text('逐日天气', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
-        const SizedBox(height: 12),
-        SizedBox(
-          height: 120,
-          child: ListView.separated(
-            scrollDirection: Axis.horizontal,
-            itemCount: days.length,
-            separatorBuilder: (_, __) => const SizedBox(width: 10),
-            itemBuilder: (context, i) {
-              final day = days[i];
-              return Container(
-                width: 80,
-                padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
-                decoration: BoxDecoration(
-                  color: AppColors.surface,
-                  borderRadius: BorderRadius.circular(AppRadius.lg),
-                  boxShadow: AppShadows.card,
-                ),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(
-                      i == 0 ? '今天' : 'Day ${i + 1}',
-                      style: const TextStyle(fontSize: 11, color: AppColors.textMuted, fontWeight: FontWeight.w500),
-                    ),
-                    const SizedBox(height: 6),
-                    Icon(day.icon, size: 24, color: day.iconColor),
-                    const SizedBox(height: 6),
-                    Text(
-                      '${day.tempHigh}°/${day.tempLow}°',
-                      style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      day.condition,
-                      style: const TextStyle(fontSize: 10, color: AppColors.textMuted),
-                    ),
-                  ],
-                ),
-              );
-            },
-          ),
-        ),
-      ],
     );
   }
 }

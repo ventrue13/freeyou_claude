@@ -95,6 +95,7 @@ class _ScenicSpotCard extends StatefulWidget {
 
 class _ScenicSpotCardState extends State<_ScenicSpotCard> {
   bool _expanded = false;
+  bool _bookingExpanded = false;
 
   @override
   Widget build(BuildContext context) {
@@ -206,7 +207,7 @@ class _ScenicSpotCardState extends State<_ScenicSpotCard> {
                   const SizedBox(width: 4),
                   Text(
                     '避坑指南',
-                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.accent),
+                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.accent),
                   ),
                 ],
               ),
@@ -225,6 +226,29 @@ class _ScenicSpotCardState extends State<_ScenicSpotCard> {
                 ),
               ),
             ],
+          ],
+          // 相关预订信息聚合（折叠）
+          const SizedBox(height: 10),
+          GestureDetector(
+            onTap: () => setState(() => _bookingExpanded = !_bookingExpanded),
+            child: Row(
+              children: [
+                Icon(
+                  _bookingExpanded ? Icons.expand_less : Icons.expand_more,
+                  size: 16,
+                  color: AppColors.primary,
+                ),
+                const SizedBox(width: 4),
+                Text(
+                    '相关预订',
+                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.primary),
+                  ),
+              ],
+            ),
+          ),
+          if (_bookingExpanded) ...[
+            const SizedBox(height: 6),
+            _BookingAggregation(spot: spot),
           ],
         ],
       ),
@@ -254,6 +278,176 @@ class _InfoChip extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// 信息聚合 - 相关预订信息
+class _BookingAggregation extends StatelessWidget {
+  final ScenicSpot spot;
+
+  const _BookingAggregation({required this.spot});
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        // 酒店
+        _BookingItem(
+          icon: Icons.hotel_outlined,
+          title: '附近酒店',
+          subtitle: '距景点 500m 内',
+          price: '¥450 起',
+          platform: 'Booking',
+          platformColor: const Color(0xFF003580),
+          onTap: () => _openDeepLink('booking'),
+        ),
+        const SizedBox(height: 8),
+        // 机票
+        _BookingItem(
+          icon: Icons.flight_takeoff,
+          title: '机票比价',
+          subtitle: '飞往东京',
+          price: '¥2,300 起',
+          platform: '携程',
+          platformColor: const Color(0xFF2577E3),
+          onTap: () => _openDeepLink('ctrip'),
+        ),
+        const SizedBox(height: 8),
+        // 门票
+        _BookingItem(
+          icon: Icons.confirmation_number_outlined,
+          title: '景点门票',
+          subtitle: spot.isFree ? '免费入场' : '快速通道',
+          price: spot.isFree ? '免费' : '¥${spot.ticketPrice?.toInt()}',
+          platform: 'Klook',
+          platformColor: const Color(0xFF00AF87),
+          onTap: () => _openDeepLink('klook'),
+        ),
+        const SizedBox(height: 8),
+        // 当地体验
+        _BookingItem(
+          icon: Icons.tour_outlined,
+          title: '当地体验',
+          subtitle: '导览 / 美食 / 活动',
+          price: '¥180 起',
+          platform: 'GetYourGuide',
+          platformColor: const Color(0xFFAA1E2C),
+          onTap: () => _openDeepLink('getyourguide'),
+        ),
+      ],
+    );
+  }
+
+  void _openDeepLink(String platform) {
+    // TODO: 实现 deeplink 跳转
+    // 使用 url_launcher 打开第三方应用或网页
+  }
+}
+
+class _BookingItem extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final String price;
+  final String platform;
+  final Color platformColor;
+  final VoidCallback onTap;
+
+  const _BookingItem({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.price,
+    required this.platform,
+    required this.platformColor,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: AppColors.background,
+          borderRadius: BorderRadius.circular(AppRadius.md),
+          border: Border.all(
+            color: AppColors.border.withOpacity(0.5),
+            width: 1,
+          ),
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 36,
+              height: 36,
+              decoration: BoxDecoration(
+                color: AppColors.primary.withOpacity(0.08),
+                borderRadius: BorderRadius.circular(AppRadius.s),
+              ),
+              child: Icon(icon, size: 18, color: AppColors.primary),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: AppTypography.body.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    subtitle,
+                    style: AppTypography.caption.copyWith(
+                      color: AppColors.textMuted,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Text(
+                  price,
+                  style: AppTypography.body.copyWith(
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.primary,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                  decoration: BoxDecoration(
+                    color: platformColor.withOpacity(0.1),
+                    borderRadius: BorderRadius.circular(AppRadius.s),
+                  ),
+                  child: Text(
+                    platform,
+                    style: TextStyle(
+                      fontSize: 9,
+                      fontWeight: FontWeight.w600,
+                      color: platformColor,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(width: 8),
+            Icon(
+              Icons.arrow_forward_ios,
+              size: 14,
+              color: AppColors.textPlaceholder,
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

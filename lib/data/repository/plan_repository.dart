@@ -21,6 +21,10 @@ class ChecklistNotifier extends StateNotifier<List<ChecklistItem>> {
     ];
   }
 
+  void addItems(List<ChecklistItem> items) {
+    state = [...state, ...items];
+  }
+
   int get checkedCount => state.where((i) => i.checked).length;
 }
 

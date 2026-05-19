@@ -107,12 +107,15 @@ abstract class AppSpacing {
 }
 
 abstract class AppRadius {
-  static const double xs = 8;
-  static const double sm = 12;
-  static const double md = 16;
-  static const double lg = 20;
-  static const double xl = 24;
-  static const double xxl = 28;
+  static const double xs = 4;
+  static const double s = 6;
+  static const double sm = 8;
+  static const double m = 10;
+  static const double md = 12;
+  static const double l = 14;
+  static const double lg = 16;
+  static const double xl = 20;
+  static const double xxl = 24;
   static const double pill = 9999;
 }
 
@@ -155,6 +158,14 @@ abstract class AppShadows {
       color: Color(0x10000000),
       blurRadius: 24,
       offset: Offset(0, 8),
+    ),
+  ];
+
+  static const List<BoxShadow> button = [
+    BoxShadow(
+      color: Color(0x303DAD6F),
+      blurRadius: 16,
+      offset: Offset(0, 4),
     ),
   ];
 }

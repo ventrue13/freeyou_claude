@@ -8,6 +8,7 @@ import 'package:travel_companion/core/widgets/gradient_background.dart';
 import 'package:travel_companion/core/widgets/tc_card.dart';
 import 'package:travel_companion/core/widgets/tc_net_image.dart';
 import 'package:travel_companion/core/widgets/tc_section_header.dart';
+import 'package:travel_companion/data/mock/mock_explore_data.dart';
 import 'package:travel_companion/data/repository/trip_repository.dart';
 
 class HomeScreen extends ConsumerWidget {
@@ -41,6 +42,8 @@ class HomeScreen extends ConsumerWidget {
               ),
               const SizedBox(height: 14),
               _TodayTasksCard(tasks: tasks),
+              const SizedBox(height: 32),
+              const _ExploreNewHorizons(),
             ],
           ),
         ),
@@ -346,6 +349,272 @@ class _TaskRow extends StatelessWidget {
               color: task.done ? AppColors.success : AppColors.textPlaceholder,
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+// ==================== 探索新地点 ====================
+
+class _ExploreNewHorizons extends StatefulWidget {
+  const _ExploreNewHorizons();
+
+  @override
+  State<_ExploreNewHorizons> createState() => _ExploreNewHorizonsState();
+}
+
+class _ExploreNewHorizonsState extends State<_ExploreNewHorizons> {
+  int _selectedRegionIndex = 0;
+  final PageController _pageController = PageController(viewportFraction: 0.72);
+
+  List<ExploreDestination> get _currentDestinations {
+    final region = MockExploreData.regions[_selectedRegionIndex];
+    return MockExploreData.getByRegion(region);
+  }
+
+  @override
+  void dispose() {
+    _pageController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        // 标题
+        Text(
+          '探索新地点',
+          style: AppTypography.h2.copyWith(fontSize: 18),
+        ),
+        const SizedBox(height: 14),
+        // 地区标签
+        SizedBox(
+          height: 38,
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            itemCount: MockExploreData.regions.length,
+            separatorBuilder: (_, __) => const SizedBox(width: 10),
+            itemBuilder: (context, index) {
+              final isSelected = index == _selectedRegionIndex;
+              return GestureDetector(
+                onTap: () {
+                  setState(() {
+                    _selectedRegionIndex = index;
+                  });
+                  _pageController.jumpToPage(0);
+                },
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 250),
+                  curve: Curves.easeOut,
+                  padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
+                  decoration: BoxDecoration(
+                    color: isSelected ? AppColors.black : AppColors.surface,
+                    borderRadius: BorderRadius.circular(AppRadius.pill),
+                    boxShadow: isSelected ? AppShadows.card : null,
+                  ),
+                  child: Text(
+                    MockExploreData.regions[index],
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      color: isSelected ? AppColors.white : AppColors.textSecondary,
+                    ),
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+        const SizedBox(height: 18),
+        // 景点卡片轮播
+        SizedBox(
+          height: 320,
+          child: PageView.builder(
+            controller: _pageController,
+            itemCount: _currentDestinations.length,
+            padEnds: false,
+            itemBuilder: (context, index) {
+              final dest = _currentDestinations[index];
+              return _ExploreDestinationCard(destination: dest);
+            },
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _ExploreDestinationCard extends StatelessWidget {
+  final ExploreDestination destination;
+
+  const _ExploreDestinationCard({required this.destination});
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(right: 14),
+      child: GestureDetector(
+        onTap: () {
+          // TODO: 导航到景点详情页
+        },
+        child: Container(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(AppRadius.xl),
+            boxShadow: AppShadows.elevated,
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(AppRadius.xl),
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                // 背景图片
+                TcNetImage(
+                  url: destination.imageUrl,
+                  fit: BoxFit.cover,
+                ),
+                // 渐变遮罩
+                Container(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        Colors.black.withOpacity(0.0),
+                        Colors.black.withOpacity(0.05),
+                        Colors.black.withOpacity(0.55),
+                      ],
+                      stops: const [0.0, 0.5, 1.0],
+                    ),
+                  ),
+                ),
+                // 收藏按钮
+                Positioned(
+                  top: 14,
+                  right: 14,
+                  child: Container(
+                    width: 36,
+                    height: 36,
+                    decoration: BoxDecoration(
+                      color: Colors.white.withOpacity(0.2),
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(
+                      destination.isFavorite
+                          ? Icons.favorite_rounded
+                          : Icons.favorite_border_rounded,
+                      size: 18,
+                      color: destination.isFavorite
+                          ? AppColors.accent
+                          : Colors.white,
+                    ),
+                  ),
+                ),
+                // 底部信息
+                Positioned(
+                  left: 18,
+                  right: 18,
+                  bottom: 18,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      // 国家
+                      Text(
+                        destination.country,
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w500,
+                          color: Colors.white.withOpacity(0.8),
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      // 城市名
+                      Text(
+                        destination.city,
+                        style: const TextStyle(
+                          fontSize: 24,
+                          fontWeight: FontWeight.w700,
+                          color: Colors.white,
+                          letterSpacing: -0.5,
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      // 评分 + See More 按钮
+                      Row(
+                        children: [
+                          // 评分
+                          Row(
+                            children: [
+                              const Icon(
+                                Icons.star_rounded,
+                                size: 14,
+                                color: Color(0xFFFFD700),
+                              ),
+                              const SizedBox(width: 4),
+                              Text(
+                                destination.rating.toStringAsFixed(1),
+                                style: const TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w600,
+                                  color: Colors.white,
+                                ),
+                              ),
+                              const SizedBox(width: 4),
+                              Text(
+                                '(${destination.reviewCount} 评价)',
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  color: Colors.white.withOpacity(0.65),
+                                ),
+                              ),
+                            ],
+                          ),
+                          const Spacer(),
+                          // See More 按钮
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 14,
+                              vertical: 8,
+                            ),
+                            decoration: BoxDecoration(
+                              color: Colors.white.withOpacity(0.2),
+                              borderRadius: BorderRadius.circular(AppRadius.pill),
+                              border: Border.all(
+                                color: Colors.white.withOpacity(0.3),
+                                width: 0.5,
+                              ),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  '了解更多',
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w600,
+                                    color: Colors.white.withOpacity(0.9),
+                                  ),
+                                ),
+                                const SizedBox(width: 4),
+                                Icon(
+                                  Icons.arrow_forward_ios_rounded,
+                                  size: 10,
+                                  color: Colors.white.withOpacity(0.9),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
         ),
       ),
     );

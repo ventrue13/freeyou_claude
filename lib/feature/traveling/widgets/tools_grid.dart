@@ -18,7 +18,17 @@ class ToolsGrid extends StatelessWidget {
         onTap: () => context.push(AppRoutes.scenicPlayer),
       ),
       _Tool(icon: Icons.navigation_outlined, label: '路线导航', gradient: AppColors.gradientOcean),
-      _Tool(icon: Icons.restaurant_outlined, label: '附近美食', gradient: AppColors.gradientSunset),
+      _Tool(
+        icon: Icons.fingerprint,
+        label: '景点打卡',
+        gradient: AppColors.gradientSunset,
+        onTap: () => context.push(AppRoutes.checkin, extra: {
+          'spotName': '浅草寺',
+          'city': '东京',
+          'country': '日本',
+          'imageUrl': 'https://images.unsplash.com/photo-1583248369069-9d91f1640fe6?auto=format&fit=crop&w=600&q=80',
+        }),
+      ),
       _Tool(icon: Icons.grid_view_rounded, label: '实用工具', gradient: AppColors.gradientWarm),
     ];
 

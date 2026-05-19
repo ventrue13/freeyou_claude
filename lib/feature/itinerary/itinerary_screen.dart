@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:travel_companion/core/model/activity.dart';
 import 'package:travel_companion/core/model/checkin_point.dart';
 import 'package:travel_companion/core/model/live_alert.dart';
@@ -11,6 +12,7 @@ import 'package:travel_companion/core/widgets/tc_section_header.dart';
 import 'package:travel_companion/core/widgets/tc_top_bar.dart';
 import 'package:travel_companion/data/repository/dashboard_repository.dart';
 import 'package:travel_companion/data/repository/trip_repository.dart';
+import 'package:travel_companion/app.dart';
 
 class ItineraryScreen extends ConsumerWidget {
   const ItineraryScreen({super.key});
@@ -422,7 +424,14 @@ class _CheckinCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onTap: point.checkedIn ? null : onCheckin,
+      onTap: () => context.push(AppRoutes.checkin, extra: {
+        'spotName': point.name,
+        'city': '东京',
+        'country': '日本',
+        'imageUrl': point.imageUrl,
+        'viewMode': point.checkedIn,
+        'checkinTime': point.checkedAt?.toIso8601String(),
+      }),
       child: Container(
         width: 110,
         padding: const EdgeInsets.all(10),
