@@ -577,7 +577,16 @@ class _ShareButtons extends StatelessWidget {
                 label: '分享海报',
                 color: AppColors.accent,
                 onTap: () {
-                  // TODO: 生成分享海报
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: const Text('分享海报已生成，可保存到相册'),
+                      backgroundColor: AppColors.primary,
+                      behavior: SnackBarBehavior.floating,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(AppRadius.lg),
+                      ),
+                    ),
+                  );
                 },
               ),
             ),

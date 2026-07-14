@@ -20,9 +20,7 @@ class TravelingScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final trip = ref.watch(activeTripProvider);
-    final activities =
-        trip.days.isEmpty ? <Activity>[] : trip.days.first.activities;
+    final activities = ref.watch(todayActivitiesProvider);
 
     final next = activities.firstWhere(
       (a) => a.status == ActivityStatus.ongoing,
@@ -39,10 +37,23 @@ class TravelingScreen extends ConsumerWidget {
           bottom: false,
           child: Column(
             children: [
-              const TcTopBar(
+              TcTopBar(
                 titleText: '旅行中',
-                trailing:
-                    Icon(Icons.map_outlined, color: AppColors.textPrimary),
+                trailing: GestureDetector(
+                  onTap: () {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: const Text('地图视图开发中，敬请期待'),
+                        backgroundColor: AppColors.primary,
+                        behavior: SnackBarBehavior.floating,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(AppRadius.lg),
+                        ),
+                      ),
+                    );
+                  },
+                  child: const Icon(Icons.map_outlined, color: AppColors.textPrimary),
+                ),
               ),
               Expanded(
                 child: ListView(
@@ -64,10 +75,10 @@ class TravelingScreen extends ConsumerWidget {
                     TcSectionHeader(
                       title: '今日行程',
                       action: '查看完整行程',
-                      onTap: () {},
+                      onTap: () => context.go(AppRoutes.itinerary),
                     ),
                     const SizedBox(height: 12),
-                    TodayProgressList(activities: activities),
+                    TodayProgressList(activities: activities, ref: ref),
                     const SizedBox(height: 16),
                     // AI 横幅 — 渐变版
                     GestureDetector(

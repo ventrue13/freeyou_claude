@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:travel_companion/app.dart';
 import 'package:travel_companion/core/model/task.dart';
 import 'package:travel_companion/core/model/trip.dart';
 import 'package:travel_companion/core/theme/theme.dart';
@@ -8,6 +9,7 @@ import 'package:travel_companion/core/widgets/gradient_background.dart';
 import 'package:travel_companion/core/widgets/tc_card.dart';
 import 'package:travel_companion/core/widgets/tc_net_image.dart';
 import 'package:travel_companion/core/widgets/tc_section_header.dart';
+import 'package:travel_companion/core/widgets/tc_top_bar.dart';
 import 'package:travel_companion/data/mock/mock_explore_data.dart';
 import 'package:travel_companion/data/repository/trip_repository.dart';
 
@@ -25,9 +27,45 @@ class HomeScreen extends ConsumerWidget {
         child: SafeArea(
           bottom: false,
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(20, 16, 20, 100),
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 100),
             children: [
-              const _Greeting(name: 'Emma'),
+              TcTopBar(
+                titleText: '我的行程',
+                showBack: false,
+                trailing: GestureDetector(
+                  onTap: () {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: const Text('暂无新消息'),
+                        backgroundColor: AppColors.primary,
+                        behavior: SnackBarBehavior.floating,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(AppRadius.lg),
+                        ),
+                      ),
+                    );
+                  },
+                  child: Container(
+                    width: 36,
+                    height: 36,
+                    decoration: BoxDecoration(
+                      color: AppColors.surface,
+                      borderRadius: BorderRadius.circular(AppRadius.md),
+                      boxShadow: AppShadows.card,
+                    ),
+                    child: const Icon(
+                      Icons.notifications_outlined,
+                      size: 20,
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 4),
+              _Greeting(
+                name: 'Emma',
+                onAvatarTap: () => context.go(AppRoutes.profile),
+              ),
               const SizedBox(height: 24),
               _HeroTripCard(trip: trip),
               const SizedBox(height: 28),
@@ -38,7 +76,7 @@ class HomeScreen extends ConsumerWidget {
               TcSectionHeader(
                 title: '今日待办',
                 action: '查看全部',
-                onTap: () {},
+                onTap: () => context.push(AppRoutes.planChecklist),
               ),
               const SizedBox(height: 14),
               _TodayTasksCard(tasks: tasks),
@@ -54,7 +92,8 @@ class HomeScreen extends ConsumerWidget {
 
 class _Greeting extends StatelessWidget {
   final String name;
-  const _Greeting({required this.name});
+  final VoidCallback onAvatarTap;
+  const _Greeting({required this.name, required this.onAvatarTap});
 
   @override
   Widget build(BuildContext context) {
@@ -76,14 +115,17 @@ class _Greeting extends StatelessWidget {
             ],
           ),
         ),
-        Container(
-          width: 44,
-          height: 44,
-          decoration: const BoxDecoration(
-            shape: BoxShape.circle,
-            color: AppColors.primaryBg,
+        GestureDetector(
+          onTap: onAvatarTap,
+          child: Container(
+            width: 44,
+            height: 44,
+            decoration: const BoxDecoration(
+              shape: BoxShape.circle,
+              color: AppColors.primaryBg,
+            ),
+            child: const Icon(Icons.person, size: 22, color: AppColors.primary),
           ),
-          child: const Icon(Icons.person, size: 22, color: AppColors.primary),
         ),
       ],
     );
@@ -125,7 +167,6 @@ class _HeroTripCard extends StatelessWidget {
                   ),
                 ),
               ),
-              // Countdown badge
               Positioned(
                 top: 16,
                 left: 16,
@@ -149,7 +190,6 @@ class _HeroTripCard extends StatelessWidget {
                   ),
                 ),
               ),
-              // Weather
               Positioned(
                 top: 16,
                 right: 16,
@@ -172,7 +212,6 @@ class _HeroTripCard extends StatelessWidget {
                   ),
                 ),
               ),
-              // Bottom info
               Positioned(
                 left: 20,
                 right: 20,
@@ -207,9 +246,9 @@ class _TripPhaseRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final phases = [
-      _PhaseData('准备', Icons.checklist_outlined, trip.stage == TripStage.planning, 2),
-      _PhaseData('出发', Icons.flight_takeoff_outlined, trip.stage == TripStage.traveling, 1),
-      _PhaseData('回忆', Icons.auto_awesome_outlined, trip.stage == TripStage.finished, 3),
+      _PhaseData('准备', Icons.checklist_outlined, trip.stage == TripStage.planning, 2, AppRoutes.planChecklist),
+      _PhaseData('出发', Icons.flight_takeoff_outlined, trip.stage == TripStage.traveling, 1, AppRoutes.traveling),
+      _PhaseData('回忆', Icons.auto_awesome_outlined, trip.stage == TripStage.finished, 3, AppRoutes.memory),
     ];
 
     return Row(
@@ -232,7 +271,8 @@ class _PhaseData {
   final IconData icon;
   final bool active;
   final int count;
-  _PhaseData(this.label, this.icon, this.active, this.count);
+  final String route;
+  _PhaseData(this.label, this.icon, this.active, this.count, this.route);
 }
 
 class _PhaseCard extends StatelessWidget {
@@ -241,38 +281,41 @@ class _PhaseCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 18),
-      decoration: BoxDecoration(
-        color: data.active ? AppColors.primary : AppColors.surface,
-        borderRadius: BorderRadius.circular(AppRadius.lg),
-        boxShadow: AppShadows.card,
-      ),
-      child: Column(
-        children: [
-          Icon(
-            data.icon,
-            size: 22,
-            color: data.active ? Colors.white : AppColors.textTertiary,
-          ),
-          const SizedBox(height: 8),
-          Text(
-            data.label,
-            style: TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.w600,
-              color: data.active ? Colors.white : AppColors.textPrimary,
+    return GestureDetector(
+      onTap: () => context.push(data.route),
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 18),
+        decoration: BoxDecoration(
+          color: data.active ? AppColors.primary : AppColors.surface,
+          borderRadius: BorderRadius.circular(AppRadius.lg),
+          boxShadow: AppShadows.card,
+        ),
+        child: Column(
+          children: [
+            Icon(
+              data.icon,
+              size: 22,
+              color: data.active ? Colors.white : AppColors.textTertiary,
             ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            '${data.count}个行程',
-            style: TextStyle(
-              fontSize: 11,
-              color: data.active ? Colors.white.withOpacity(0.75) : AppColors.textMuted,
+            const SizedBox(height: 8),
+            Text(
+              data.label,
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+                color: data.active ? Colors.white : AppColors.textPrimary,
+              ),
             ),
-          ),
-        ],
+            const SizedBox(height: 4),
+            Text(
+              '${data.count}个行程',
+              style: TextStyle(
+                fontSize: 11,
+                color: data.active ? Colors.white.withOpacity(0.75) : AppColors.textMuted,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -284,6 +327,20 @@ class _TodayTasksCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    if (tasks.isEmpty) {
+      return TcCard(
+        padding: const EdgeInsets.all(24),
+        child: Center(
+          child: Column(
+            children: [
+              Icon(Icons.check_circle_outline, size: 40, color: AppColors.primary.withOpacity(0.4)),
+              const SizedBox(height: 8),
+              const Text('今日没有待办事项', style: TextStyle(fontSize: 14, color: AppColors.textMuted)),
+            ],
+          ),
+        ),
+      );
+    }
     return TcCard(
       padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
       child: Column(
@@ -368,9 +425,47 @@ class _ExploreNewHorizonsState extends State<_ExploreNewHorizons> {
   int _selectedRegionIndex = 0;
   final PageController _pageController = PageController(viewportFraction: 0.72);
 
+  late List<ExploreDestination> _allDestinations;
+
+  @override
+  void initState() {
+    super.initState();
+    _allDestinations = MockExploreData.destinations
+        .map((d) => ExploreDestination(
+              id: d.id,
+              country: d.country,
+              city: d.city,
+              region: d.region,
+              rating: d.rating,
+              reviewCount: d.reviewCount,
+              imageUrl: d.imageUrl,
+              isFavorite: d.isFavorite,
+            ))
+        .toList();
+  }
+
   List<ExploreDestination> get _currentDestinations {
     final region = MockExploreData.regions[_selectedRegionIndex];
-    return MockExploreData.getByRegion(region);
+    return _allDestinations.where((d) => d.region == region).toList();
+  }
+
+  void _toggleFavorite(String id) {
+    setState(() {
+      final idx = _allDestinations.indexWhere((d) => d.id == id);
+      if (idx != -1) {
+        final d = _allDestinations[idx];
+        _allDestinations[idx] = ExploreDestination(
+          id: d.id,
+          country: d.country,
+          city: d.city,
+          region: d.region,
+          rating: d.rating,
+          reviewCount: d.reviewCount,
+          imageUrl: d.imageUrl,
+          isFavorite: !d.isFavorite,
+        );
+      }
+    });
   }
 
   @override
@@ -384,13 +479,11 @@ class _ExploreNewHorizonsState extends State<_ExploreNewHorizons> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // 标题
         Text(
           '探索新地点',
           style: AppTypography.h2.copyWith(fontSize: 18),
         ),
         const SizedBox(height: 14),
-        // 地区标签
         SizedBox(
           height: 38,
           child: ListView.separated(
@@ -429,7 +522,6 @@ class _ExploreNewHorizonsState extends State<_ExploreNewHorizons> {
           ),
         ),
         const SizedBox(height: 18),
-        // 景点卡片轮播
         SizedBox(
           height: 320,
           child: PageView.builder(
@@ -438,7 +530,10 @@ class _ExploreNewHorizonsState extends State<_ExploreNewHorizons> {
             padEnds: false,
             itemBuilder: (context, index) {
               final dest = _currentDestinations[index];
-              return _ExploreDestinationCard(destination: dest);
+              return _ExploreDestinationCard(
+                destination: dest,
+                onFavoriteToggle: () => _toggleFavorite(dest.id),
+              );
             },
           ),
         ),
@@ -449,17 +544,19 @@ class _ExploreNewHorizonsState extends State<_ExploreNewHorizons> {
 
 class _ExploreDestinationCard extends StatelessWidget {
   final ExploreDestination destination;
+  final VoidCallback onFavoriteToggle;
 
-  const _ExploreDestinationCard({required this.destination});
+  const _ExploreDestinationCard({
+    required this.destination,
+    required this.onFavoriteToggle,
+  });
 
   @override
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.only(right: 14),
       child: GestureDetector(
-        onTap: () {
-          // TODO: 导航到景点详情页
-        },
+        onTap: () => context.push(AppRoutes.planRecommendation),
         child: Container(
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(AppRadius.xl),
@@ -470,12 +567,10 @@ class _ExploreDestinationCard extends StatelessWidget {
             child: Stack(
               fit: StackFit.expand,
               children: [
-                // 背景图片
                 TcNetImage(
                   url: destination.imageUrl,
                   fit: BoxFit.cover,
                 ),
-                // 渐变遮罩
                 Container(
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
@@ -490,29 +585,30 @@ class _ExploreDestinationCard extends StatelessWidget {
                     ),
                   ),
                 ),
-                // 收藏按钮
                 Positioned(
                   top: 14,
                   right: 14,
-                  child: Container(
-                    width: 36,
-                    height: 36,
-                    decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.2),
-                      shape: BoxShape.circle,
-                    ),
-                    child: Icon(
-                      destination.isFavorite
-                          ? Icons.favorite_rounded
-                          : Icons.favorite_border_rounded,
-                      size: 18,
-                      color: destination.isFavorite
-                          ? AppColors.accent
-                          : Colors.white,
+                  child: GestureDetector(
+                    onTap: onFavoriteToggle,
+                    child: Container(
+                      width: 36,
+                      height: 36,
+                      decoration: BoxDecoration(
+                        color: Colors.white.withOpacity(0.2),
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(
+                        destination.isFavorite
+                            ? Icons.favorite_rounded
+                            : Icons.favorite_border_rounded,
+                        size: 18,
+                        color: destination.isFavorite
+                            ? AppColors.accent
+                            : Colors.white,
+                      ),
                     ),
                   ),
                 ),
-                // 底部信息
                 Positioned(
                   left: 18,
                   right: 18,
@@ -521,7 +617,6 @@ class _ExploreDestinationCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      // 国家
                       Text(
                         destination.country,
                         style: TextStyle(
@@ -531,7 +626,6 @@ class _ExploreDestinationCard extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 4),
-                      // 城市名
                       Text(
                         destination.city,
                         style: const TextStyle(
@@ -542,10 +636,8 @@ class _ExploreDestinationCard extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 10),
-                      // 评分 + See More 按钮
                       Row(
                         children: [
-                          // 评分
                           Row(
                             children: [
                               const Icon(
@@ -573,38 +665,40 @@ class _ExploreDestinationCard extends StatelessWidget {
                             ],
                           ),
                           const Spacer(),
-                          // See More 按钮
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 14,
-                              vertical: 8,
-                            ),
-                            decoration: BoxDecoration(
-                              color: Colors.white.withOpacity(0.2),
-                              borderRadius: BorderRadius.circular(AppRadius.pill),
-                              border: Border.all(
-                                color: Colors.white.withOpacity(0.3),
-                                width: 0.5,
+                          GestureDetector(
+                            onTap: () => context.push(AppRoutes.planRecommendation),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 14,
+                                vertical: 8,
                               ),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Text(
-                                  '了解更多',
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w600,
+                              decoration: BoxDecoration(
+                                color: Colors.white.withOpacity(0.2),
+                                borderRadius: BorderRadius.circular(AppRadius.pill),
+                                border: Border.all(
+                                  color: Colors.white.withOpacity(0.3),
+                                  width: 0.5,
+                                ),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(
+                                    '了解更多',
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w600,
+                                      color: Colors.white.withOpacity(0.9),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 4),
+                                  Icon(
+                                    Icons.arrow_forward_ios_rounded,
+                                    size: 10,
                                     color: Colors.white.withOpacity(0.9),
                                   ),
-                                ),
-                                const SizedBox(width: 4),
-                                Icon(
-                                  Icons.arrow_forward_ios_rounded,
-                                  size: 10,
-                                  color: Colors.white.withOpacity(0.9),
-                                ),
-                              ],
+                                ],
+                              ),
                             ),
                           ),
                         ],

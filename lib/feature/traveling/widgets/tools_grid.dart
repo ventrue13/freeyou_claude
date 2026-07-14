@@ -17,7 +17,23 @@ class ToolsGrid extends StatelessWidget {
         gradient: AppColors.gradientPrimary,
         onTap: () => context.push(AppRoutes.scenicPlayer),
       ),
-      _Tool(icon: Icons.navigation_outlined, label: '路线导航', gradient: AppColors.gradientOcean),
+      _Tool(
+        icon: Icons.navigation_outlined,
+        label: '路线导航',
+        gradient: AppColors.gradientOcean,
+        onTap: () {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: const Text('路线导航功能开发中，敬请期待'),
+              backgroundColor: AppColors.primary,
+              behavior: SnackBarBehavior.floating,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(AppRadius.lg),
+              ),
+            ),
+          );
+        },
+      ),
       _Tool(
         icon: Icons.fingerprint,
         label: '景点打卡',
@@ -29,7 +45,23 @@ class ToolsGrid extends StatelessWidget {
           'imageUrl': 'https://images.unsplash.com/photo-1583248369069-9d91f1640fe6?auto=format&fit=crop&w=600&q=80',
         }),
       ),
-      _Tool(icon: Icons.grid_view_rounded, label: '实用工具', gradient: AppColors.gradientWarm),
+      _Tool(
+        icon: Icons.grid_view_rounded,
+        label: '实用工具',
+        gradient: AppColors.gradientWarm,
+        onTap: () {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: const Text('实用工具开发中，包含翻译、汇率、记账等功能'),
+              backgroundColor: AppColors.primary,
+              behavior: SnackBarBehavior.floating,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(AppRadius.lg),
+              ),
+            ),
+          );
+        },
+      ),
     ];
 
     return TcCard(

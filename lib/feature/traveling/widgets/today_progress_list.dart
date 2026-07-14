@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/model/activity.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/widgets/tc_card.dart';
+import '../../../data/repository/trip_repository.dart';
 
 /// 今日行程进度列表（已完成/进行中/待进行）
 class TodayProgressList extends StatelessWidget {
   final List<Activity> activities;
-  const TodayProgressList({super.key, required this.activities});
+  final WidgetRef ref;
+  const TodayProgressList({super.key, required this.activities, required this.ref});
 
   @override
   Widget build(BuildContext context) {
@@ -15,7 +18,10 @@ class TodayProgressList extends StatelessWidget {
       child: Column(
         children: [
           for (var i = 0; i < activities.length; i++) ...[
-            _Row(activity: activities[i]),
+            _Row(
+              activity: activities[i],
+              onToggle: () => ref.read(todayActivitiesProvider.notifier).toggleStatus(activities[i].id),
+            ),
             if (i < activities.length - 1)
               const Divider(
                 color: AppColors.border,
@@ -30,7 +36,8 @@ class TodayProgressList extends StatelessWidget {
 
 class _Row extends StatelessWidget {
   final Activity activity;
-  const _Row({required this.activity});
+  final VoidCallback onToggle;
+  const _Row({required this.activity, required this.onToggle});
 
   @override
   Widget build(BuildContext context) {
@@ -56,7 +63,9 @@ class _Row extends StatelessWidget {
         break;
     }
 
-    return Padding(
+    return GestureDetector(
+      onTap: onToggle,
+      child: Padding(
       padding: const EdgeInsets.symmetric(vertical: 12),
       child: Row(
         children: [
@@ -91,6 +100,7 @@ class _Row extends StatelessWidget {
             ),
           ),
         ],
+      ),
       ),
     );
   }

@@ -19,11 +19,10 @@ class ItineraryScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final trip = ref.watch(activeTripProvider);
     final alerts = ref.watch(liveAlertsProvider);
     final checkins = ref.watch(checkinPointsProvider);
+    final activities = ref.watch(todayActivitiesProvider);
     final completion = ref.watch(todayTaskCompletionProvider);
-    final activities = trip.days.isEmpty ? <Activity>[] : trip.days.first.activities;
 
     final activeAlerts = alerts.where((a) => !a.dismissed).toList();
 
@@ -52,7 +51,21 @@ class ItineraryScreen extends ConsumerWidget {
                     ),
                   ],
                 ),
-                trailing: const Icon(Icons.map_outlined, size: 20, color: AppColors.textPrimary),
+                trailing: GestureDetector(
+                  onTap: () {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: const Text('地图视图开发中，敬请期待'),
+                        backgroundColor: AppColors.primary,
+                        behavior: SnackBarBehavior.floating,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(AppRadius.lg),
+                        ),
+                      ),
+                    );
+                  },
+                  child: const Icon(Icons.map_outlined, size: 20, color: AppColors.textPrimary),
+                ),
               ),
               Expanded(
                 child: ListView(
@@ -67,9 +80,13 @@ class ItineraryScreen extends ConsumerWidget {
                       const SizedBox(height: 16),
                     ],
                     // 今日任务
-                    TcSectionHeader(title: '今日任务', action: '${completion.done}/${completion.total}', onTap: null),
+                    TcSectionHeader(
+                      title: '今日任务',
+                      action: '${completion.done}/${completion.total}',
+                      onTap: () => context.push('/itinerary'),
+                    ),
                     const SizedBox(height: 12),
-                    _TodayTaskList(activities: activities),
+                    _TodayTaskList(activities: activities, ref: ref),
                     const SizedBox(height: 24),
                     // 打卡点
                     TcSectionHeader(
@@ -220,14 +237,18 @@ class _LiveAlertStrip extends StatelessWidget {
 /// 今日任务列表
 class _TodayTaskList extends StatelessWidget {
   final List<Activity> activities;
-  const _TodayTaskList({required this.activities});
+  final WidgetRef ref;
+  const _TodayTaskList({required this.activities, required this.ref});
 
   @override
   Widget build(BuildContext context) {
     return Column(
       children: activities.map((a) => Padding(
         padding: const EdgeInsets.only(bottom: 10),
-        child: _TaskCard(activity: a),
+        child: _TaskCard(
+          activity: a,
+          onToggle: () => ref.read(todayActivitiesProvider.notifier).toggleStatus(a.id),
+        ),
       )).toList(),
     );
   }
@@ -235,7 +256,8 @@ class _TodayTaskList extends StatelessWidget {
 
 class _TaskCard extends StatelessWidget {
   final Activity activity;
-  const _TaskCard({required this.activity});
+  final VoidCallback onToggle;
+  const _TaskCard({required this.activity, required this.onToggle});
 
   @override
   Widget build(BuildContext context) {
@@ -249,7 +271,9 @@ class _TaskCard extends StatelessWidget {
             ? activity.type.bgColor.withOpacity(0.45)
             : AppColors.surface;
 
-    return Container(
+    return GestureDetector(
+      onTap: onToggle,
+      child: Container(
       padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
       decoration: BoxDecoration(
         color: bgColor,
@@ -335,6 +359,7 @@ class _TaskCard extends StatelessWidget {
           // Status indicator - circle checkbox style
           _StatusCircle(isDone: isDone, isOngoing: isOngoing, typeColor: activity.type.color),
         ],
+      ),
       ),
     );
   }

@@ -341,8 +341,16 @@ class _BookingAggregation extends StatelessWidget {
   }
 
   void _openDeepLink(String platform) {
-    // TODO: 实现 deeplink 跳转
-    // 使用 url_launcher 打开第三方应用或网页
+    // 模拟跳转到第三方预订平台
+    final platformNames = {
+      'booking': 'Booking.com',
+      'ctrip': '携程旅行',
+      'klook': 'Klook',
+      'getyourguide': 'GetYourGuide',
+    };
+    final name = platformNames[platform] ?? platform;
+    // In production, use url_launcher to open deep links
+    debugPrint('Opening deep link to $name');
   }
 }
 
