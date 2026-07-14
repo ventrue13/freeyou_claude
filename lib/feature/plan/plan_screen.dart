@@ -34,8 +34,54 @@ class PlanScreen extends ConsumerWidget {
               TcTopBar(
                 titleText: '行程规划',
                 showBack: false,
-                trailing:
-                    const Icon(Icons.more_horiz, color: AppColors.textPrimary),
+                trailing: PopupMenuButton<String>(
+                  icon: const Icon(Icons.more_horiz, color: AppColors.textPrimary),
+                  offset: const Offset(0, 40),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(AppRadius.lg),
+                  ),
+                  onSelected: (value) {
+                    switch (value) {
+                      case 'share':
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: const Text('已复制分享链接'),
+                            backgroundColor: AppColors.primary,
+                            behavior: SnackBarBehavior.floating,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(AppRadius.lg),
+                            ),
+                          ),
+                        );
+                        break;
+                      case 'edit':
+                        context.push(AppRoutes.planAiPlanner);
+                        break;
+                    }
+                  },
+                  itemBuilder: (context) => [
+                    PopupMenuItem(
+                      value: 'edit',
+                      child: Row(
+                        children: [
+                          Icon(Icons.auto_awesome, size: 18, color: AppColors.primary),
+                          const SizedBox(width: 10),
+                          const Text('AI 重新规划', style: TextStyle(fontSize: 14)),
+                        ],
+                      ),
+                    ),
+                    PopupMenuItem(
+                      value: 'share',
+                      child: Row(
+                        children: [
+                          Icon(Icons.share_outlined, size: 18, color: AppColors.textSecondary),
+                          const SizedBox(width: 10),
+                          const Text('分享行程', style: TextStyle(fontSize: 14)),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
               ),
               Expanded(
                 child: ListView(
@@ -234,12 +280,12 @@ class _ActionItem {
 }
 
 /// CheckList 预览（前3项未完成）
-class _ChecklistPreview extends StatelessWidget {
+class _ChecklistPreview extends ConsumerWidget {
   final List<ChecklistItem> items;
   const _ChecklistPreview({required this.items});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final unchecked = items.where((i) => !i.checked).take(3).toList();
     final doneCount = items.where((i) => i.checked).length;
 
@@ -276,39 +322,42 @@ class _ChecklistPreview extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 12),
-          ...unchecked.map((item) => Padding(
-                padding: const EdgeInsets.only(bottom: 8),
-                child: Row(
-                  children: [
-                    Container(
-                      width: 6,
-                      height: 6,
-                      decoration: BoxDecoration(
-                        color: item.priority.color,
-                        shape: BoxShape.circle,
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Icon(item.category.icon,
-                        size: 16, color: item.category.color),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        item.title,
-                        style: const TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w500,
-                            color: AppColors.textPrimary),
-                      ),
-                    ),
-                    Text(
-                      item.priority.label,
-                      style: TextStyle(
-                          fontSize: 10,
+          ...unchecked.map((item) => GestureDetector(
+                onTap: () => ref.read(checklistProvider.notifier).toggle(item.id),
+                child: Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 6,
+                        height: 6,
+                        decoration: BoxDecoration(
                           color: item.priority.color,
-                          fontWeight: FontWeight.w600),
-                    ),
-                  ],
+                          shape: BoxShape.circle,
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Icon(item.category.icon,
+                          size: 16, color: item.category.color),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          item.title,
+                          style: const TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w500,
+                              color: AppColors.textPrimary),
+                        ),
+                      ),
+                      Text(
+                        item.priority.label,
+                        style: TextStyle(
+                            fontSize: 10,
+                            color: item.priority.color,
+                            fontWeight: FontWeight.w600),
+                      ),
+                    ],
+                  ),
                 ),
               )),
         ],

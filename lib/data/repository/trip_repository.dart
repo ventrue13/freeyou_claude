@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../core/model/activity.dart';
 import '../../core/model/chat_message.dart';
 import '../../core/model/memory.dart';
 import '../../core/model/task.dart';
@@ -40,6 +41,34 @@ final tasksProvider = StateNotifierProvider<TasksNotifier, List<TripTask>>((ref)
 /// 旅行回忆
 final memoryProvider = Provider<Memory?>((ref) {
   return ref.watch(tripRepositoryProvider).getMemory();
+});
+
+/// 今日活动状态切换
+class ActivityNotifier extends StateNotifier<List<Activity>> {
+  ActivityNotifier(List<Activity> initial) : super(initial);
+
+  void toggleStatus(String id) {
+    state = [
+      for (final a in state)
+        if (a.id == id)
+          a.copyWith(
+            status: a.status == ActivityStatus.done
+                ? ActivityStatus.upcoming
+                : a.status == ActivityStatus.ongoing
+                    ? ActivityStatus.done
+                    : ActivityStatus.ongoing,
+          )
+        else
+          a,
+    ];
+  }
+}
+
+final todayActivitiesProvider =
+    StateNotifierProvider<ActivityNotifier, List<Activity>>((ref) {
+  final trip = ref.watch(activeTripProvider);
+  final activities = trip.days.isEmpty ? <Activity>[] : trip.days.first.activities;
+  return ActivityNotifier(activities);
 });
 
 /// AI 聊天消息列表
